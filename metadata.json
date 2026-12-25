@@ -1,0 +1,6 @@
+{
+  "name": "NovaTV",
+  "description": "IPTV live TV, VOD movies, series, and EPG player supporting Xtream Codes API, M3U playlists, and direct streams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

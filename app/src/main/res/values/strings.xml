@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">NovaTV</string>
+    <string name="app_tagline">Cinema-grade Live TV, Movies &amp; Series</string>
+
+    <!-- Navigation -->
+    <string name="nav_live_tv">Live TV</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_series">Series</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_providers">Providers</string>
+
+    <!-- Portal & Login -->
+    <string name="portal_welcome_title">Connect Your IPTV</string>
+    <string name="portal_welcome_subtitle">Sign in with Xtream Codes credentials, load an M3U playlist URL, or open a direct stream.</string>
+    <string name="tab_xtream_codes">Xtream Codes</string>
+    <string name="tab_m3u_playlist">M3U Playlist</string>
+    <string name="tab_direct_stream">Direct Stream</string>
+    <string name="label_profile_name">Profile Name</string>
+    <string name="placeholder_profile_name">e.g. Living Room TV</string>
+    <string name="label_server_url">Server URL</string>
+    <string name="placeholder_server_url">http://portal.example.com:8080</string>
+    <string name="label_username">Username</string>
+    <string name="label_password">Password</string>
+    <string name="label_m3u_url">M3U / M3U8 Playlist URL</string>
+    <string name="placeholder_m3u_url">https://provider.example.com/playlist.m3u8</string>
+    <string name="label_epg_url">XMLTV EPG URL (Optional)</string>
+    <string name="placeholder_epg_url">https://provider.example.com/xmltv.php</string>
+    <string name="label_stream_url">Direct Stream URL</string>
+    <string name="placeholder_stream_url">https://example.com/live/channel.m3u8</string>
+    <string name="label_stream_title">Channel or Stream Title (Optional)</string>
+    <string name="label_user_agent">Custom User-Agent (Optional)</string>
+    <string name="action_connect_sync">Connect &amp; Sync</string>
+    <string name="action_play_direct">Launch Player</string>
+    <string name="action_add_provider">Add Provider</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_refresh">Sync Playlist</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_switch_format">Try Alternate Format</string>
+
+    <!-- Live TV, Movies, Series -->
+    <string name="search_live_hint">Search channels or programs…</string>
+    <string name="search_movies_hint">Search movies…</string>
+    <string name="search_series_hint">Search series…</string>
+    <string name="category_all">All</string>
+    <string name="category_favorites">Favorites</string>
+    <string name="badge_live">LIVE</string>
+    <string name="label_now_playing">NOW</string>
+    <string name="label_up_next">NEXT</string>
+    <string name="label_no_epg">No EPG guide available</string>
+    <string name="empty_channels_title">No Channels Found</string>
+    <string name="empty_channels_subtitle">Try clearing your search filter or syncing your IPTV provider.</string>
+    <string name="empty_movies_title">No Movies Loaded</string>
+    <string name="empty_movies_subtitle">Connect an Xtream Codes account or M3U playlist with VOD titles.</string>
+    <string name="empty_series_title">No Series Loaded</string>
+    <string name="empty_series_subtitle">Connect an Xtream Codes account or M3U playlist containing TV series.</string>
+    <string name="empty_favorites_title">No Favorites Yet</string>
+    <string name="empty_favorites_subtitle">Tap the star icon on any channel, movie, or series to pin it here.</string>
+    <string name="empty_history_title">No Watch History</string>
+    <string name="empty_history_subtitle">Channels and movies you watch will appear here for one-tap resume.</string>
+
+    <!-- Player Controls -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_rewind">Rewind 10 seconds</string>
+    <string name="cd_forward">Forward 10 seconds</string>
+    <string name="cd_prev_channel">Previous channel</string>
+    <string name="cd_next_channel">Next channel</string>
+    <string name="cd_channel_guide">Open channel drawer</string>
+    <string name="cd_tracks">Audio, video and subtitle tracks</string>
+    <string name="cd_aspect_ratio">Cycle aspect ratio</string>
+    <string name="cd_fullscreen">Toggle fullscreen orientation</string>
+    <string name="cd_pip">Picture in Picture</string>
+    <string name="cd_lock_screen">Lock player controls</string>
+    <string name="cd_unlock_screen">Unlock player controls</string>
+    <string name="cd_favorite">Toggle favorite</string>
+    <string name="cd_sleep_timer">Sleep timer</string>
+    <string name="cd_toggle_password">Show or hide password</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_layout_toggle">Toggle list or grid view</string>
+    <string name="cd_refresh">Refresh provider</string>
+    <string name="cd_delete_provider">Delete provider</string>
+    <string name="cd_portal_banner">NovaTV broadcast studio banner</string>
+
+    <!-- Settings & Provider -->
+    <string name="section_saved_providers">Saved Providers</string>
+    <string name="section_playback_settings">Playback Preferences</string>
+    <string name="setting_live_format">Xtream Live Stream Format</string>
+    <string name="setting_user_agent">Default HTTP User-Agent</string>
+    <string name="setting_auto_fallback">Auto HLS/TS Fallback</string>
+    <string name="setting_auto_fallback_desc">Automatically try MPEG-TS if HLS stream fails to load</string>
+    <string name="setting_hardware_decode">Prefer Hardware Decoder</string>
+    <string name="setting_hardware_decode_desc">Use device hardware decoding for smoother 4K &amp; 60fps streams</string>
+</resources>

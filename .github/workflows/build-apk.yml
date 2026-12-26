@@ -1,0 +1,121 @@
+name: Build NovaTV Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Signed Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.3.1
+
+      - name: Accept Android SDK licenses & install required platform
+        shell: bash
+        run: |
+          set -e
+          SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --licenses > /dev/null || true
+            "$SDK_MANAGER" "platforms;android-37" "platform-tools" || true
+          fi
+
+      - name: Prepare debug signing keystore
+        shell: bash
+        run: |
+          set -e
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+              echo "Restored debug.keystore from debug.keystore.base64"
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+              echo "Generated fresh debug.keystore"
+            fi
+          fi
+
+      - name: Build installable signed Debug APK
+        shell: bash
+        run: |
+          set -e
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew :app:assembleDebug --stacktrace
+          else
+            gradle :app:assembleDebug --stacktrace
+          fi
+          mkdir -p dist-apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist-apk/NovaTV-debug.apk
+          ls -lh dist-apk/NovaTV-debug.apk
+
+      - name: Build signed Release APK & AAB (optional when release secrets are set)
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -e
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            trap 'rm -f my-upload-key.jks' EXIT
+            if [ -f ./gradlew ]; then
+              ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+            else
+              gradle :app:assembleRelease :app:bundleRelease --stacktrace
+            fi
+            cp app/build/outputs/apk/release/app-release.apk dist-apk/NovaTV-release.apk
+            cp app/build/outputs/bundle/release/app-release.aab dist-apk/NovaTV-release.aab
+            ls -lh dist-apk/
+          else
+            echo "Release keystore secrets not set; skipping release build (debug APK ready)."
+          fi
+
+      - name: Upload downloadable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaTV-Android-APK
+          path: dist-apk/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish download summary
+        shell: bash
+        run: |
+          {
+            echo "## NovaTV Android APK Ready"
+            echo ""
+            echo "Download **NovaTV-Android-APK** from the Artifacts section below to get \`NovaTV-debug.apk\` (universal signed APK for Android 7.0+ phones, tablets, foldables, and TV boxes)."
+            echo ""
+            echo "### Install on Android"
+            echo "1. Download and unzip **NovaTV-Android-APK**."
+            echo "2. Open \`NovaTV-debug.apk\` on your device and allow installation from your browser or file manager if prompted."
+            echo ""
+            echo "### Optional: Signed Play Store Release APK & AAB"
+            echo "Add GitHub repository secrets \`UPLOAD_KEYSTORE_BASE64\`, \`STORE_PASSWORD\`, and \`KEY_PASSWORD\` (key alias \`upload\`) and re-run this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"

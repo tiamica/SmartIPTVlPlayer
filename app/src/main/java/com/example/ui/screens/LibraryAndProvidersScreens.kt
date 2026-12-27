@@ -79,6 +79,7 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianCard
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianVoid
+import com.example.ui.tv.tvFocusOutline
 import com.example.ui.viewmodel.SyncUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -216,12 +217,14 @@ fun LibraryScreen(
             }
         } else {
             items(history.take(10), key = { it.itemCompositeId }) { entry ->
+                val itemShape = RoundedCornerShape(14.dp)
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = itemShape,
                     color = ObsidianCard,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .tvFocusOutline(shape = itemShape)
+                        .clip(itemShape)
                         .clickable { onPlayHistory(entry) }
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
@@ -323,12 +326,14 @@ fun LibraryScreen(
             }
         } else {
             items(favorites, key = { it.compositeId }) { item ->
+                val favShape = RoundedCornerShape(14.dp)
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = favShape,
                     color = ObsidianCard,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .tvFocusOutline(shape = favShape)
+                        .clip(favShape)
                         .clickable { onPlayFavorite(item) }
                 ) {
                     Row(
@@ -609,13 +614,14 @@ private fun ProviderCard(
     onDelete: () -> Unit
 ) {
     val borderColor = if (provider.isActive) ElectricCyan.copy(alpha = 0.7f) else ObsidianBorder
+    val cardShape = RoundedCornerShape(18.dp)
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = cardShape,
         color = ObsidianCard,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, borderColor, RoundedCornerShape(18.dp))
-            .clip(RoundedCornerShape(18.dp))
+            .tvFocusOutline(shape = cardShape, unfocusedBorderColor = borderColor)
+            .clip(cardShape)
             .clickable(onClick = onActivate)
     ) {
         Column(

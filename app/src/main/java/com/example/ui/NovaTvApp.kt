@@ -33,11 +33,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,8 @@ import com.example.ui.theme.CyanContainer
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianVoid
+import com.example.ui.tv.LocalIsTvDevice
+import com.example.ui.tv.isTelevisionDevice
 import com.example.ui.viewmodel.NovaTvViewModel
 import com.example.ui.viewmodel.SyncUiState
 import okhttp3.OkHttpClient
@@ -94,6 +98,8 @@ fun NovaTvApp(
 ) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val isTv = remember(context) { isTelevisionDevice(context) }
 
     val providers by viewModel.providers.collectAsStateWithLifecycle()
     val activeProvider by viewModel.activeProvider.collectAsStateWithLifecycle()
@@ -152,6 +158,7 @@ fun NovaTvApp(
     val providerList = providers
     val showOnboardingDirectly = providerList != null && providerList.isEmpty() && currentRoute == ROUTE_LIVE
 
+    CompositionLocalProvider(LocalIsTvDevice provides isTv) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (currentPlayback != null) {
             IptvPlayerScreen(
@@ -190,7 +197,7 @@ fun NovaTvApp(
         } else {
             val showNavChrome = currentRoute != ROUTE_PORTAL_ADD
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val useNavRail = maxWidth >= 600.dp
+                val useNavRail = isTv || maxWidth >= 600.dp
 
                 Scaffold(
                     containerColor = ObsidianVoid,
@@ -431,5 +438,6 @@ fun NovaTvApp(
                 onDismiss = viewModel::dismissSeriesDetails
             )
         }
+    }
     }
 }

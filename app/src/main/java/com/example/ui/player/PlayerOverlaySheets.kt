@@ -63,6 +63,7 @@ import com.example.ui.theme.BroadcastCrimson
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.ObsidianCard
 import com.example.ui.theme.ObsidianSurface
+import com.example.ui.tv.tvFocusOutline
 import com.example.ui.viewmodel.PlaybackItem
 import com.example.ui.viewmodel.TrackOption
 
@@ -404,12 +405,14 @@ fun InPlayerChannelDrawer(
             ) {
                 items(channels, key = { it.compositeId }) { channel ->
                     val isPlaying = channel.compositeId == currentCompositeId
+                    val rowShape = RoundedCornerShape(12.dp)
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = rowShape,
                         color = if (isPlaying) ElectricCyan.copy(alpha = 0.14f) else ObsidianCard,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .tvFocusOutline(shape = rowShape)
+                            .clip(rowShape)
                             .clickable {
                                 onSelectChannel(channel)
                                 onClose()

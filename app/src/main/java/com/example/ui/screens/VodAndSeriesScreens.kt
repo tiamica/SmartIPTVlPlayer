@@ -72,6 +72,7 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianCard
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianVoid
+import com.example.ui.tv.tvFocusOutline
 import com.example.ui.viewmodel.SeriesDetailUiState
 import com.example.ui.viewmodel.VodDetailUiState
 import java.util.Locale
@@ -179,10 +180,12 @@ private fun PosterCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val cardShape = RoundedCornerShape(14.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .tvFocusOutline(shape = cardShape)
+            .clip(cardShape)
             .clickable(onClick = onClick)
     ) {
         Box(
@@ -530,12 +533,14 @@ fun SeriesDetailSheet(
                         contentPadding = PaddingValues(bottom = 16.dp)
                     ) {
                         items(episodes, key = { it.id }) { ep ->
+                            val epShape = RoundedCornerShape(12.dp)
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = epShape,
                                 color = ObsidianCard,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .tvFocusOutline(shape = epShape)
+                                    .clip(epShape)
                                     .clickable {
                                         onDismiss()
                                         onPlayEpisode(ep)

@@ -1,15 +1,15 @@
-name: Build NovaTV Android APK
+name: Build NovaTV APK (Fire TV & Android)
 
 on:
   push:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
-    name: Build Signed Android APK
+    name: Build Fire TV & Android Universal APK
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +37,7 @@ jobs:
             "$SDK_MANAGER" "platforms;android-37" "platform-tools" || true
           fi
 
-      - name: Prepare debug signing keystore
+      - name: Prepare signing keystore
         shell: bash
         run: |
           set -e
@@ -54,12 +54,12 @@ jobs:
                 -keyalg RSA \
                 -keysize 2048 \
                 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
+                -dname "CN=NovaTV FireTV,O=NovaTV,C=US"
               echo "Generated fresh debug.keystore"
             fi
           fi
 
-      - name: Build installable signed Debug APK
+      - name: Build universal Fire TV & Android APK
         shell: bash
         run: |
           set -e
@@ -70,8 +70,8 @@ jobs:
             gradle :app:assembleDebug --stacktrace
           fi
           mkdir -p dist-apk
-          cp app/build/outputs/apk/debug/app-debug.apk dist-apk/NovaTV-debug.apk
-          ls -lh dist-apk/NovaTV-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist-apk/NovaTV-FireTV.apk
+          ls -lh dist-apk/NovaTV-FireTV.apk
 
       - name: Build signed Release APK & AAB (optional when release secrets are set)
         env:
@@ -89,33 +89,55 @@ jobs:
             else
               gradle :app:assembleRelease :app:bundleRelease --stacktrace
             fi
-            cp app/build/outputs/apk/release/app-release.apk dist-apk/NovaTV-release.apk
+            cp app/build/outputs/apk/release/app-release.apk dist-apk/NovaTV-FireTV-release.apk
             cp app/build/outputs/bundle/release/app-release.aab dist-apk/NovaTV-release.aab
             ls -lh dist-apk/
           else
-            echo "Release keystore secrets not set; skipping release build (debug APK ready)."
+            echo "Release keystore secrets not set; NovaTV-FireTV.apk ready for Fire TV sideloading."
           fi
 
-      - name: Upload downloadable APK artifact
+      - name: Upload downloadable Fire TV APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NovaTV-Android-APK
+          name: NovaTV-FireTV-APK
           path: dist-apk/
           retention-days: 30
           if-no-files-found: error
 
-      - name: Publish download summary
+      - name: Publish direct-download Fire TV Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set -e
+          TAG="firetv-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-apk/*.apk --clobber
+          else
+            gh release create "$TAG" dist-apk/*.apk \
+              --title "NovaTV for Fire TV & Android (Latest)" \
+              --notes "Universal APK for Amazon Fire TV (Fire OS 6/7/8), Android TV, Google TV, and Android 7.0+ mobile/tablets. Includes native Fire TV launcher banner, Leanback TV launcher entry, and full Fire TV remote D-pad controls."
+          fi
+
+      - name: Publish Fire TV installation summary
+        shell: bash
+        run: |
+          DIRECT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/firetv-latest/NovaTV-FireTV.apk"
           {
-            echo "## NovaTV Android APK Ready"
+            echo "## NovaTV for Amazon Fire TV Ready"
             echo ""
-            echo "Download **NovaTV-Android-APK** from the Artifacts section below to get \`NovaTV-debug.apk\` (universal signed APK for Android 7.0+ phones, tablets, foldables, and TV boxes)."
+            echo "### Direct APK URL (for Fire TV Downloader App)"
+            echo "\`${DIRECT_URL}\`"
             echo ""
-            echo "### Install on Android"
-            echo "1. Download and unzip **NovaTV-Android-APK**."
-            echo "2. Open \`NovaTV-debug.apk\` on your device and allow installation from your browser or file manager if prompted."
+            echo "### How to Install on Amazon Fire TV"
+            echo "1. On your Fire TV, go to **Settings → My Fire TV → Developer Options** and enable **Install unknown apps** for **Downloader**."
+            echo "2. Open the **Downloader** app on your Fire TV."
+            echo "3. Enter the direct APK URL above (or download **NovaTV-FireTV.apk** from **Releases → firetv-latest**)."
+            echo "4. Click **Install** — NovaTV will appear directly in your Fire TV Apps list with its widescreen TV banner."
             echo ""
-            echo "### Optional: Signed Play Store Release APK & AAB"
-            echo "Add GitHub repository secrets \`UPLOAD_KEYSTORE_BASE64\`, \`STORE_PASSWORD\`, and \`KEY_PASSWORD\` (key alias \`upload\`) and re-run this workflow."
+            echo "### Fire TV Remote Controls in Player"
+            echo "- **Up / Down (or CH+/CH-):** Zap to next / previous live channel"
+            echo "- **Left (or Menu / Guide):** Open in-player Live Channel Drawer"
+            echo "- **OK / Play-Pause:** Play or Pause"
+            echo "- **Left / Right (VOD & Series):** Rewind / Fast-Forward 10s"
           } >> "$GITHUB_STEP_SUMMARY"

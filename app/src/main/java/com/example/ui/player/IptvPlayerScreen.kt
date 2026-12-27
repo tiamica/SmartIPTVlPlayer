@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -81,8 +82,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -118,6 +126,7 @@ import com.example.ui.theme.AmberGold
 import com.example.ui.theme.BroadcastCrimson
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.ObsidianCard
+import com.example.ui.tv.LocalIsTvDevice
 import com.example.ui.viewmodel.AspectResizeOption
 import com.example.ui.viewmodel.PlaybackItem
 import com.example.ui.viewmodel.TrackOption
@@ -142,6 +151,8 @@ fun IptvPlayerScreen(
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val isTv = LocalIsTvDevice.current
+    val playerFocusRequester = remember { FocusRequester() }
 
     var controlsVisible by remember { mutableStateOf(true) }
     var isLocked by remember { mutableStateOf(false) }
@@ -395,10 +406,153 @@ fun IptvPlayerScreen(
         epgPrograms.firstOrNull { now in it.startTimeMs..it.endTimeMs } ?: epgPrograms.firstOrNull()
     }
 
+    LaunchedEffect(showChannelDrawer, showTrackSheet, showSleepDialog, showSpeedDialog) {
+        if (!showChannelDrawer && !showTrackSheet && !showSleepDialog && !showSpeedDialog) {
+            runCatching { playerFocusRequester.requestFocus() }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .focusRequester(playerFocusRequester)
+            .focusable()
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (showChannelDrawer || showTrackSheet || showSleepDialog || showSpeedDialog) {
+                    return@onPreviewKeyEvent false
+                }
+                when (keyEvent.key) {
+                    Key.MediaPlayPause -> {
+                        if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
+                        controlsVisible = true
+                        interactionNonce++
+                        true
+                    }
+
+                    Key.MediaPlay -> {
+                        exoPlayer.play()
+                        controlsVisible = true
+                        interactionNonce++
+                        true
+                    }
+
+                    Key.MediaPause -> {
+                        exoPlayer.pause()
+                        controlsVisible = true
+                        interactionNonce++
+                        true
+                    }
+
+                    Key.ChannelUp -> {
+                        if (playbackItem.isLive && channelQueue.size > 1) {
+                            onZapChannel(1)
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.ChannelDown -> {
+                        if (playbackItem.isLive && channelQueue.size > 1) {
+                            onZapChannel(-1)
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.Menu, Key.Guide, Key.Info -> {
+                        if (playbackItem.isLive && channelQueue.isNotEmpty()) {
+                            showChannelDrawer = !showChannelDrawer
+                        } else {
+                            controlsVisible = !controlsVisible
+                            interactionNonce++
+                        }
+                        true
+                    }
+
+                    Key.MediaRewind -> {
+                        if (!playbackItem.isLive) {
+                            exoPlayer.seekTo((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.MediaFastForward -> {
+                        if (!playbackItem.isLive) {
+                            val target = (exoPlayer.currentPosition + 10_000L)
+                                .coerceAtMost(durationMs.coerceAtLeast(0L))
+                            exoPlayer.seekTo(target)
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.DirectionCenter, Key.Enter -> {
+                        if (!controlsVisible) {
+                            if (exoPlayer.isPlaying) exoPlayer.pause() else exoPlayer.play()
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.DirectionUp -> {
+                        if (!controlsVisible) {
+                            if (playbackItem.isLive && channelQueue.size > 1) {
+                                onZapChannel(1)
+                            }
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.DirectionDown -> {
+                        if (!controlsVisible) {
+                            if (playbackItem.isLive && channelQueue.size > 1) {
+                                onZapChannel(-1)
+                            }
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    Key.DirectionLeft -> {
+                        if (!controlsVisible) {
+                            if (playbackItem.isLive && channelQueue.isNotEmpty()) {
+                                showChannelDrawer = true
+                            } else if (!playbackItem.isLive) {
+                                exoPlayer.seekTo((exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L))
+                                controlsVisible = true
+                                interactionNonce++
+                            }
+                            true
+                        } else false
+                    }
+
+                    Key.DirectionRight -> {
+                        if (!controlsVisible) {
+                            if (!playbackItem.isLive) {
+                                val target = (exoPlayer.currentPosition + 10_000L)
+                                    .coerceAtMost(durationMs.coerceAtLeast(0L))
+                                exoPlayer.seekTo(target)
+                            }
+                            controlsVisible = true
+                            interactionNonce++
+                            true
+                        } else false
+                    }
+
+                    else -> false
+                }
+            }
             .testTag("iptv_player_screen")
     ) {
         // Video Surface
@@ -1004,25 +1158,39 @@ fun IptvPlayerScreen(
                                         tint = Color.White
                                     )
                                 }
-                                IconButton(
-                                    onClick = {
-                                        isLandscape = !isLandscape
-                                        activity?.requestedOrientation = if (isLandscape) {
-                                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                        } else {
-                                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                                        }
-                                        interactionNonce++
-                                    },
-                                    modifier = Modifier.testTag("player_rotate_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.ScreenRotation,
-                                        contentDescription = stringResource(R.string.cd_fullscreen),
-                                        tint = Color.White
-                                    )
+                                if (!isTv) {
+                                    IconButton(
+                                        onClick = {
+                                            isLandscape = !isLandscape
+                                            activity?.requestedOrientation = if (isLandscape) {
+                                                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                            } else {
+                                                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                                            }
+                                            interactionNonce++
+                                        },
+                                        modifier = Modifier.testTag("player_rotate_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.ScreenRotation,
+                                            contentDescription = stringResource(R.string.cd_fullscreen),
+                                            tint = Color.White
+                                        )
+                                    }
                                 }
                             }
+                        }
+                        if (isTv) {
+                            Text(
+                                text = if (playbackItem.isLive) {
+                                    "Remote: ▲▼ Zap Channel  •  ◀ Channel Guide  •  OK Play/Pause  •  ≡ Menu"
+                                } else {
+                                    "Remote: ◀▶ Seek 10s  •  OK Play/Pause  •  BACK Exit"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.65f),
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
                     }
                 }

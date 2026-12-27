@@ -68,6 +68,7 @@ import com.example.ui.theme.ObsidianBorder
 import com.example.ui.theme.ObsidianCard
 import com.example.ui.theme.ObsidianSurface
 import com.example.ui.theme.ObsidianVoid
+import com.example.ui.tv.tvFocusOutline
 import com.example.ui.viewmodel.SyncUiState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -276,13 +277,14 @@ private fun LiveChannelListCard(
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val cardShape = RoundedCornerShape(16.dp)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = cardShape,
         color = ObsidianCard,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, ObsidianBorder.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
+            .tvFocusOutline(shape = cardShape, unfocusedBorderColor = ObsidianBorder.copy(alpha = 0.7f))
+            .clip(cardShape)
             .clickable(onClick = onPlay)
             .testTag("live_channel_item_${channel.remoteId}")
     ) {
@@ -422,13 +424,14 @@ private fun LiveChannelGridCard(
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
+    val cardShape = RoundedCornerShape(16.dp)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = cardShape,
         color = ObsidianCard,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, ObsidianBorder.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
+            .tvFocusOutline(shape = cardShape, unfocusedBorderColor = ObsidianBorder.copy(alpha = 0.7f))
+            .clip(cardShape)
             .clickable(onClick = onPlay)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
